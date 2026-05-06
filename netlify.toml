@@ -1,0 +1,10 @@
+[build]
+  base    = "Frontend"
+  command = "npm run build"
+  publish = "Frontend/dist"
+
+# Redirige todas las rutas al index.html para que React Router funcione
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
