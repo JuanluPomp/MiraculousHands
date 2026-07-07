@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ChatController, createConversationSchema, sendMessageSchema } from '../controllers/ChatController';
 import { validate } from '../middleware/validate';
+import { chatRateLimiter } from '../middleware/rateLimiter';
 
 const router = Router();
 const controller = new ChatController();
@@ -13,7 +14,7 @@ router.get('/conversations/:id', (req, res, next) =>
   controller.getConversation(req, res, next)
 );
 
-router.post('/conversations/:id/messages', validate(sendMessageSchema), (req, res, next) =>
+router.post('/conversations/:id/messages', chatRateLimiter, validate(sendMessageSchema), (req, res, next) =>
   controller.sendMessage(req, res, next)
 );
 

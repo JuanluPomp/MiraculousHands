@@ -4,14 +4,24 @@ import { MessageCircle, X, Send, Sparkles } from "lucide-react";
 // URL del backend — actualizar en producción con la URL real
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
+// Clave de localStorage donde persiste el id de la conversación activa
+const CONVERSATION_STORAGE_KEY = "mia_conversation_id";
+
 type Message = {
-  id: number;
+  id: string;
   role: "user" | "assistant";
   text: string;
 };
 
+// Forma de un mensaje tal como lo devuelve el backend
+type BackendMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
 const WELCOME: Message = {
-  id: 0,
+  id: "welcome",
   role: "assistant",
   text: "Hola, soy Mia, el asistente de Manos Milagrosas. ¿En qué le puedo ayudar hoy?",
 };
@@ -38,6 +48,37 @@ export const ChatWidget = () => {
     }
   }, [isOpen]);
 
+  // Al montar, si existe una conversación previa en localStorage, recupera su historial
+  useEffect(() => {
+    const storedId = localStorage.getItem(CONVERSATION_STORAGE_KEY);
+    if (!storedId) return;
+
+    const loadConversation = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/chat/conversations/${storedId}`);
+        if (!res.ok) throw new Error("Conversación no encontrada");
+
+        const { data } = await res.json();
+        conversationIdRef.current = data.id;
+
+        if (data.messages?.length) {
+          setMessages(
+            data.messages.map((m: BackendMessage) => ({
+              id: m.id,
+              role: m.role,
+              text: m.content,
+            }))
+          );
+        }
+      } catch {
+        // La conversación guardada ya no existe — limpiar y empezar de cero
+        localStorage.removeItem(CONVERSATION_STORAGE_KEY);
+      }
+    };
+
+    loadConversation();
+  }, []);
+
   // Crea una conversación en el backend y devuelve su ID
   const ensureConversation = useCallback(async (): Promise<string> => {
     if (conversationIdRef.current) return conversationIdRef.current;
@@ -52,6 +93,7 @@ export const ChatWidget = () => {
 
     const { data } = await res.json();
     conversationIdRef.current = data.id;
+    localStorage.setItem(CONVERSATION_STORAGE_KEY, data.id);
     return data.id;
   }, []);
 
@@ -60,7 +102,7 @@ export const ChatWidget = () => {
     if (!text || isStreaming) return;
 
     // Agregar mensaje del usuario inmediatamente
-    setMessages((prev) => [...prev, { id: Date.now(), role: "user", text }]);
+    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "user", text }]);
     setInputValue("");
     setIsStreaming(true);
     setStreamingText("");
@@ -80,6 +122,10 @@ export const ChatWidget = () => {
           signal: controller.signal,
         }
       );
+
+      if (response.status === 429) {
+        throw new Error("RATE_LIMITED");
+      }
 
       if (!response.ok || !response.body) {
         throw new Error("Error al contactar con el asistente");
@@ -118,18 +164,22 @@ export const ChatWidget = () => {
       if (accumulated) {
         setMessages((prev) => [
           ...prev,
-          { id: Date.now(), role: "assistant", text: accumulated },
+          { id: crypto.randomUUID(), role: "assistant", text: accumulated },
         ]);
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") return;
 
+      const isRateLimited = err instanceof Error && err.message === "RATE_LIMITED";
+
       setMessages((prev) => [
         ...prev,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           role: "assistant",
-          text: "Lo siento, hubo un problema al conectar con el asistente. Por favor intente de nuevo.",
+          text: isRateLimited
+            ? "Estás enviando mensajes muy rápido. Espera un momento antes de continuar."
+            : "Lo siento, hubo un problema al conectar con el asistente. Por favor intente de nuevo.",
         },
       ]);
     } finally {
