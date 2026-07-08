@@ -2,7 +2,8 @@ import type { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { PrismaConversationRepository } from '../../../infrastructure/database/repositories/PrismaConversationRepository';
 import { PrismaMessageRepository } from '../../../infrastructure/database/repositories/PrismaMessageRepository';
-import { PrismaKnowledgeRepository } from '../../../infrastructure/database/repositories/PrismaKnowledgeRepository';
+import { PrismaKnowledgeBaseRepository } from '../../../infrastructure/database/repositories/PrismaKnowledgeBaseRepository';
+import { PrismaServiceRepository } from '../../../infrastructure/database/repositories/PrismaServiceRepository';
 import { SendMessageUseCase } from '../../../application/usecases/SendMessageUseCase';
 import { GetConversationUseCase } from '../../../application/usecases/GetConversationUseCase';
 
@@ -18,7 +19,8 @@ export const sendMessageSchema = z.object({
 
 const conversationRepo = new PrismaConversationRepository();
 const messageRepo = new PrismaMessageRepository();
-const knowledgeRepo = new PrismaKnowledgeRepository();
+const knowledgeBaseRepo = new PrismaKnowledgeBaseRepository();
+const serviceRepo = new PrismaServiceRepository();
 
 export class ChatController {
   async createConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -42,7 +44,7 @@ export class ChatController {
 
   async sendMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const useCase = new SendMessageUseCase(conversationRepo, messageRepo, knowledgeRepo);
+      const useCase = new SendMessageUseCase(conversationRepo, messageRepo, knowledgeBaseRepo, serviceRepo);
       await useCase.execute(
         { conversationId: req.params.id as string, content: req.body.content },
         res

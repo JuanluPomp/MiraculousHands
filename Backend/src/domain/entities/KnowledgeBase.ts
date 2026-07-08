@@ -1,4 +1,4 @@
-export interface KnowledgeEntry {
+export interface KnowledgeBase {
   id: string;
   category: string;
   title: string;
@@ -9,14 +9,14 @@ export interface KnowledgeEntry {
   updatedAt: Date;
 }
 
-export interface CreateKnowledgeEntryInput {
+export interface CreateKnowledgeBaseInput {
   category: string;
   title: string;
   content: string;
   tags?: string[];
 }
 
-export interface UpdateKnowledgeEntryInput {
+export interface UpdateKnowledgeBaseInput {
   category?: string;
   title?: string;
   content?: string;

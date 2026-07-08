@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model KnowledgeEntry {
+model KnowledgeBase {
   id        String   @id @default(cuid())
   category  String
   title     String
@@ -17,7 +17,7 @@ model KnowledgeEntry {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("knowledge_entries")
+  @@map("knowledge_base")
 }
 
 model Conversation {
@@ -28,6 +28,7 @@ model Conversation {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   messages  Message[]
+  bookings  Booking[]
 
   @@map("conversations")
 }
@@ -47,4 +48,65 @@ model Message {
 enum MessageRole {
   user
   assistant
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  phone     String
+  email     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+
+  // Un mismo nombre + teléfono se considera la misma persona — evita duplicados en citas repetidas
+  @@unique([name, phone])
+  @@map("users")
+}
+
+model Booking {
+  id                String           @id @default(cuid())
+  // Número secuencial que se comparte con el cliente para confirmar su cita (id interno es solo para el sistema)
+  bookingNumber     Int              @unique @default(autoincrement())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId    String?
+  conversation      Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  serviceId         String
+  service           Service          @relation(fields: [serviceId], references: [id])
+  modality          BookingModality
+  preferredDateTime DateTime?
+  message           String?          @db.Text
+  status            BookingStatus    @default(pending)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@map("bookings")
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  category        String
+  description     String    @db.Text
+  tags            String[]
+  // Duración base del servicio — usada para calcular los bloques de disponibilidad (feature futuro)
+  durationMinutes Int
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  bookings        Booking[]
+
+  @@map("services")
+}
+
+enum BookingModality {
+  clinica
+  domicilio
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
 }

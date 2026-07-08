@@ -2,7 +2,8 @@ import type { Response } from 'express';
 import { streamChatResponse } from '../../infrastructure/ai/AnthropicService';
 import type { IConversationRepository } from '../../domain/repositories/IConversationRepository';
 import type { IMessageRepository } from '../../domain/repositories/IMessageRepository';
-import type { IKnowledgeRepository } from '../../domain/repositories/IKnowledgeRepository';
+import type { IKnowledgeBaseRepository } from '../../domain/repositories/IKnowledgeBaseRepository';
+import type { IServiceRepository } from '../../domain/repositories/IServiceRepository';
 import { NotFoundError } from '../../shared/errors/AppError';
 
 interface SendMessageInput {
@@ -14,7 +15,8 @@ export class SendMessageUseCase {
   constructor(
     private conversationRepo: IConversationRepository,
     private messageRepo: IMessageRepository,
-    private knowledgeRepo: IKnowledgeRepository
+    private knowledgeBaseRepo: IKnowledgeBaseRepository,
+    private serviceRepo: IServiceRepository
   ) {}
 
   async execute(input: SendMessageInput, res: Response): Promise<void> {
@@ -34,11 +36,18 @@ export class SendMessageUseCase {
     // Recuperar historial reciente (últimos 10 mensajes) para contexto
     const history = await this.messageRepo.findByConversationId(conversationId, 10);
 
-    // Buscar conocimiento relevante en la base de datos
-    const knowledgeEntries = await this.knowledgeRepo.search(content, 4);
-    const knowledgeContext = knowledgeEntries.length > 0
-      ? knowledgeEntries.map((e) => `**${e.title}**\n${e.content}`).join('\n\n')
-      : undefined;
+    // Buscar conocimiento relevante — tanto en la base de conocimiento general
+    // como en el catálogo de servicios, y combinar ambos resultados
+    const [knowledgeEntries, services] = await Promise.all([
+      this.knowledgeBaseRepo.search(content, 3),
+      this.serviceRepo.search(content, 3),
+    ]);
+
+    const blocks = [
+      ...knowledgeEntries.map((e) => `**${e.title}**\n${e.content}`),
+      ...services.map((s) => `**Servicio: ${s.name}**\n${s.description}`),
+    ];
+    const knowledgeContext = blocks.length > 0 ? blocks.join('\n\n') : undefined;
 
     // Configurar headers SSE antes de iniciar el stream
     res.setHeader('Content-Type', 'text/event-stream');
@@ -53,14 +62,17 @@ export class SendMessageUseCase {
       knowledgeContext
     );
 
-    // Persistir la respuesta completa del asistente una vez terminado el stream
-    await this.messageRepo.create({
-      conversationId,
-      role: 'assistant',
-      content: fullContent,
-      tokensUsed: inputTokens + outputTokens,
-    });
+    // Persistir la respuesta del asistente — solo si llegó a generarse algo de contenido
+    if (fullContent) {
+      await this.messageRepo.create({
+        conversationId,
+        role: 'assistant',
+        content: fullContent,
+        tokensUsed: inputTokens + outputTokens,
+      });
+    }
 
-    res.end();
+    // La conexión pudo haberse cerrado ya si el visitante se desconectó a medias
+    if (!res.writableEnded) res.end();
   }
 }

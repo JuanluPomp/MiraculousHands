@@ -8,10 +8,10 @@ import { ComplementaryServices } from "@/components/ComplementaryServices";
 import { Programs } from "@/components/Programs";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Stats } from "@/components/Stats";
-import { Booking } from "@/components/Booking";
+import { BookingSection } from "@/features/bookings";
 import { Extras } from "@/components/Extras";
 import { Footer } from "@/components/Footer";
-import { ChatWidget } from "@/components/ChatWidget";
+import { ChatWidget } from "@/features/chat";
 
 const Index = () => {
   useScrollReveal();
@@ -28,7 +28,7 @@ const Index = () => {
         <Programs />
         <HowItWorks />
         <Stats />
-        <Booking />
+        <BookingSection />
         <Extras />
       </main>
       <Footer />

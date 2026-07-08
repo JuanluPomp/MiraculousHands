@@ -64,6 +64,7 @@ export async function streamChatResponse(
   let fullContent = '';
   let inputTokens = 0;
   let outputTokens = 0;
+  let clientDisconnected = false;
 
   const stream = anthropic.messages.stream({
     model: MODEL,
@@ -72,19 +73,36 @@ export async function streamChatResponse(
     messages: anthropicMessages,
   });
 
-  for await (const event of stream) {
-    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-      const text = event.delta.text;
-      fullContent += text;
-      res.write(`data: ${JSON.stringify({ type: 'text', text })}\n\n`);
+  // Si el visitante cierra la conexión a medias, cancelar el stream con Claude
+  // para no seguir generando (y pagando) tokens que ya nadie va a recibir.
+  const handleClientClose = () => {
+    clientDisconnected = true;
+    stream.abort();
+  };
+  res.once('close', handleClientClose);
+
+  try {
+    for await (const event of stream) {
+      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+        const text = event.delta.text;
+        fullContent += text;
+        res.write(`data: ${JSON.stringify({ type: 'text', text })}\n\n`);
+      }
     }
+
+    if (!clientDisconnected) {
+      const finalMessage = await stream.finalMessage();
+      inputTokens = finalMessage.usage.input_tokens;
+      outputTokens = finalMessage.usage.output_tokens;
+
+      res.write(`data: ${JSON.stringify({ type: 'done', inputTokens, outputTokens })}\n\n`);
+    }
+  } catch (err) {
+    // Un error causado por nuestro propio abort() es esperado — no propagarlo
+    if (!clientDisconnected) throw err;
+  } finally {
+    res.off('close', handleClientClose);
   }
-
-  const finalMessage = await stream.finalMessage();
-  inputTokens = finalMessage.usage.input_tokens;
-  outputTokens = finalMessage.usage.output_tokens;
-
-  res.write(`data: ${JSON.stringify({ type: 'done', inputTokens, outputTokens })}\n\n`);
 
   return { fullContent, inputTokens, outputTokens };
 }
