@@ -7,7 +7,7 @@ export interface Booking {
   conversationId?: string | null;
   serviceId: string;
   modality: BookingModality;
-  preferredDateTime?: Date | null;
+  preferredDateTime: Date;
   message?: string | null;
   status: BookingStatus;
   createdAt: Date;
@@ -19,6 +19,17 @@ export interface CreateBookingInput {
   conversationId?: string;
   serviceId: string;
   modality: BookingModality;
+  preferredDateTime: Date;
+  message?: string;
+}
+
+export interface UpdateBookingInput {
+  status?: BookingStatus;
   preferredDateTime?: Date;
   message?: string;
+}
+
+export interface BookingWithRelations extends Booking {
+  user: { id: string; name: string; phone: string; email: string };
+  service: { id: string; name: string; durationMinutes: number };
 }

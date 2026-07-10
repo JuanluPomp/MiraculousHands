@@ -13,7 +13,8 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "cwd": "Frontend",
-      "port": 8080
+      "port": 8080,
+      "autoPort": true
     }
   ]
 }

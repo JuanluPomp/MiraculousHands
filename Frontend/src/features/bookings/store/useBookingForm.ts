@@ -16,9 +16,7 @@ export function useBookingForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
     try {
-      const preferredDateTime = values.date
-        ? new Date(`${values.date}T${values.time || "00:00"}`).toISOString()
-        : undefined;
+      const preferredDateTime = new Date(`${values.date}T${values.time}`).toISOString();
 
       await createBooking({
         name: values.name,

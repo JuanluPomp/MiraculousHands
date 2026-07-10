@@ -8,8 +8,8 @@ export const bookingSchema = z.object({
   modality: z.enum(["clinica", "domicilio"], {
     errorMap: () => ({ message: "Selecciona una modalidad" }),
   }),
-  date: z.string().optional(),
-  time: z.string().optional(),
+  date: z.string().min(1, "Selecciona una fecha"),
+  time: z.string().min(1, "Selecciona una hora"),
   message: z.string().optional(),
 });
 

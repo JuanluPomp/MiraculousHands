@@ -75,7 +75,7 @@ model Booking {
   serviceId         String
   service           Service          @relation(fields: [serviceId], references: [id])
   modality          BookingModality
-  preferredDateTime DateTime?
+  preferredDateTime DateTime
   message           String?          @db.Text
   status            BookingStatus    @default(pending)
   createdAt         DateTime         @default(now())

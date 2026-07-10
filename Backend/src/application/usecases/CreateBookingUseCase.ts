@@ -11,7 +11,7 @@ export interface CreateBookingInput {
   email: string;
   serviceId: string;
   modality: BookingModality;
-  preferredDateTime?: Date;
+  preferredDateTime: Date;
   message?: string;
   conversationId?: string;
 }

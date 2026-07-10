@@ -58,8 +58,18 @@ export const BookingForm = () => {
             <ModalityToggle register={register} error={errors.modality} />
 
             <div className="mt-4 grid grid-cols-2 gap-4">
-              <BookingField label="Fecha preferida" type="date" registration={register("date")} />
-              <BookingField label="Hora preferida" type="time" registration={register("time")} />
+              <BookingField
+                label="Fecha *"
+                type="date"
+                registration={register("date")}
+                error={errors.date?.message}
+              />
+              <BookingField
+                label="Hora *"
+                type="time"
+                registration={register("time")}
+                error={errors.time?.message}
+              />
             </div>
 
             <div className="mt-4">

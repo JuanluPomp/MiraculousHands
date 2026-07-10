@@ -103,10 +103,15 @@
     letter-spacing: -0.01em;
   }
 
-  /* Custom cursor (desktop only) */
+  /* Custom cursor (desktop only) — solo activo donde <CustomCursor /> está montado */
   @media (hover: hover) and (pointer: fine) {
-    body { cursor: none; }
-    a, button, input, textarea, select, label { cursor: none; }
+    body.has-custom-cursor,
+    body.has-custom-cursor a,
+    body.has-custom-cursor button,
+    body.has-custom-cursor input,
+    body.has-custom-cursor textarea,
+    body.has-custom-cursor select,
+    body.has-custom-cursor label { cursor: none; }
   }
 }
 

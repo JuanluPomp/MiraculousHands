@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { KnowledgeBaseTab } from "@/features/knowledgeBase/components/KnowledgeBaseTab";
 import { ServicesTab } from "@/features/services/components/ServicesTab";
+import { BookingsTab } from "@/features/bookings/components/BookingsTab";
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -26,11 +27,16 @@ const AdminPanel = () => {
           </Button>
         </div>
 
-        <Tabs defaultValue="knowledge-base">
+        <Tabs defaultValue="bookings">
           <TabsList>
+            <TabsTrigger value="bookings">Reservas</TabsTrigger>
             <TabsTrigger value="knowledge-base">Base de Conocimiento</TabsTrigger>
             <TabsTrigger value="services">Servicios</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="bookings">
+            <BookingsTab />
+          </TabsContent>
 
           <TabsContent value="knowledge-base">
             <KnowledgeBaseTab />

@@ -14,6 +14,8 @@ export const CustomCursor = () => {
     const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     if (!isFinePointer) return;
     setEnabled(true);
+    // Solo ocultar el cursor nativo mientras este componente está montado
+    document.body.classList.add("has-custom-cursor");
 
     let rafId = 0;
     const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
@@ -52,6 +54,7 @@ export const CustomCursor = () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseover", onOver);
       cancelAnimationFrame(rafId);
+      document.body.classList.remove("has-custom-cursor");
     };
   }, []);
 
