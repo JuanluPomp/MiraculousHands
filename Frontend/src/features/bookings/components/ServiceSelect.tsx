@@ -37,6 +37,7 @@ export const ServiceSelect = ({ register, error }: ServiceSelectProps) => {
         {services.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
+            {s.price != null ? ` — $${s.price} MXN` : ""}
           </option>
         ))}
       </select>

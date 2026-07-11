@@ -33,6 +33,7 @@ export const ServiceFormDialog = ({ open, onOpenChange, editingService, onSubmit
         description: editingService?.description ?? "",
         tags: editingService?.tags.join(", ") ?? "",
         durationMinutes: editingService?.durationMinutes ?? 60,
+        price: editingService?.price ?? undefined,
       });
     }
   }, [open, editingService, reset]);
@@ -47,6 +48,7 @@ export const ServiceFormDialog = ({ open, onOpenChange, editingService, onSubmit
       description: values.description,
       tags,
       durationMinutes: values.durationMinutes,
+      price: values.price,
     });
     onOpenChange(false);
   });
@@ -79,6 +81,11 @@ export const ServiceFormDialog = ({ open, onOpenChange, editingService, onSubmit
             {errors.durationMinutes && (
               <p className="mt-1 text-sm text-destructive">{errors.durationMinutes.message}</p>
             )}
+          </div>
+          <div>
+            <Label htmlFor="price">Precio (MXN, opcional — vacío = precio variable)</Label>
+            <Input id="price" type="number" {...register("price")} />
+            {errors.price && <p className="mt-1 text-sm text-destructive">{errors.price.message}</p>}
           </div>
           <div>
             <Label htmlFor="tags">Tags (separados por coma)</Label>

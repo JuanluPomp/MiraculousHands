@@ -92,6 +92,8 @@ model Service {
   tags            String[]
   // Duración base del servicio — usada para calcular los bloques de disponibilidad (feature futuro)
   durationMinutes Int
+  // Precio en pesos MXN, sin centavos — null si es de costo variable (ej. servicio a domicilio)
+  price           Int?
   isActive        Boolean   @default(true)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

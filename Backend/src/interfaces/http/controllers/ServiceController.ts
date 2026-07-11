@@ -9,6 +9,7 @@ export const createServiceSchema = z.object({
   description: z.string().min(1, 'La descripción es requerida'),
   tags: z.array(z.string()).optional(),
   durationMinutes: z.number().int().positive('La duración debe ser un número positivo'),
+  price: z.number().int().positive('El precio debe ser un número positivo').optional(),
 });
 
 export const updateServiceSchema = z.object({
@@ -17,6 +18,7 @@ export const updateServiceSchema = z.object({
   description: z.string().min(1).optional(),
   tags: z.array(z.string()).optional(),
   durationMinutes: z.number().int().positive().optional(),
+  price: z.number().int().positive().optional().nullable(),
   isActive: z.boolean().optional(),
 });
 

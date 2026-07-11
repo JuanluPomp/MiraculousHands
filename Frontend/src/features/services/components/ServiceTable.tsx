@@ -16,6 +16,7 @@ export const ServiceTable = ({ services, onEdit, onDelete }: ServiceTableProps) 
         <TableHead>Nombre</TableHead>
         <TableHead>Categoría</TableHead>
         <TableHead>Duración</TableHead>
+        <TableHead>Precio</TableHead>
         <TableHead>Activo</TableHead>
         <TableHead className="text-right">Acciones</TableHead>
       </TableRow>
@@ -26,6 +27,7 @@ export const ServiceTable = ({ services, onEdit, onDelete }: ServiceTableProps) 
           <TableCell>{service.name}</TableCell>
           <TableCell className="capitalize">{service.category}</TableCell>
           <TableCell>{service.durationMinutes} min</TableCell>
+          <TableCell>{service.price != null ? `$${service.price} MXN` : "Variable"}</TableCell>
           <TableCell>{service.isActive ? "Sí" : "No"}</TableCell>
           <TableCell className="space-x-1 text-right">
             <Button variant="ghost" size="icon" aria-label="Editar" onClick={() => onEdit(service)}>
@@ -39,7 +41,7 @@ export const ServiceTable = ({ services, onEdit, onDelete }: ServiceTableProps) 
       ))}
       {services.length === 0 && (
         <TableRow>
-          <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+          <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
             No hay servicios todavía.
           </TableCell>
         </TableRow>

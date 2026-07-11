@@ -5,6 +5,7 @@ export interface Service {
   description: string;
   tags: string[];
   durationMinutes: number;
+  price: number | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -16,6 +17,7 @@ export interface CreateServiceInput {
   description: string;
   tags?: string[];
   durationMinutes: number;
+  price?: number;
 }
 
 export interface UpdateServiceInput {
@@ -24,5 +26,6 @@ export interface UpdateServiceInput {
   description?: string;
   tags?: string[];
   durationMinutes?: number;
+  price?: number | null;
   isActive?: boolean;
 }
